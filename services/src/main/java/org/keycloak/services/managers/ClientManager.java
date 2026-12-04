@@ -169,6 +169,8 @@ public class ClientManager {
             // create copy clients in realm by deep cloning the rep object
             ClientRepresentation realmClientRep = deepCopy(clientRepresentation);
             realmClientRep.setId(null);
+            // In the representation the secret is masked by the admin event, or absent when Keycloak generated it.
+            realmClientRep.setSecret(mtClient.getSecret());
             realmClientRep.setProtocolMappers(null);
             realmClientRep.setDefaultClientScopes(null);
             realmClientRep.setOptionalClientScopes(null);
