@@ -11,9 +11,9 @@ import org.keycloak.models.utils.RoleUtils;
 import org.keycloak.testframework.annotations.InjectRealm;
 import org.keycloak.testframework.annotations.KeycloakIntegrationTest;
 import org.keycloak.testframework.realm.ManagedRealm;
-import org.keycloak.testframework.realm.RealmBuilder;
 import org.keycloak.testframework.realm.RealmConfig;
-import org.keycloak.testframework.realm.RoleBuilder;
+import org.keycloak.testframework.realm.RealmConfigBuilder;
+import org.keycloak.testframework.realm.RoleConfigBuilder;
 import org.keycloak.testframework.remote.annotations.TestOnServer;
 
 import org.hibernate.SessionFactory;
@@ -76,28 +76,25 @@ public class CompositeRoleExpansionQueryCountTest {
 
     private static class CompositeRoleExpansionRealmConfig implements RealmConfig {
         @Override
-        public RealmBuilder configure(RealmBuilder r) {
+        public RealmConfigBuilder configure(RealmConfigBuilder r) {
             r.name("composite-role-expansion-realm");
 
-            RoleBuilder bushyRoot = RoleBuilder.create().name("bushy-root");
-            r.realmRoles(bushyRoot);
+            RoleConfigBuilder bushyRoot = r.addRole("bushy-root");
             for (int i = 0; i < BRANCHING; i++) {
                 String name = "bushy-mid-" + i;
-                RoleBuilder bushyMid = RoleBuilder.create().name(name);
-                r.realmRoles(bushyMid);
+                RoleConfigBuilder bushyMid = r.addRole(name);
                 bushyRoot.realmComposite(name);
                 for (int j = 0; j < BRANCHING; j++) {
                     String leafName = "bushy-leaf-" + i + "-" + j;
-                    r.realmRoles(leafName);
+                    r.addRole(leafName);
                     bushyMid.realmComposite(leafName);
                 }
             }
 
-            RoleBuilder previous = null;
+            RoleConfigBuilder previous = null;
             for (int i = 0; i < CHAIN_LENGTH; i++) {
                 String name = "chain-" + i;
-                RoleBuilder role = RoleBuilder.create().name(name);
-                r.realmRoles(role);
+                RoleConfigBuilder role = r.addRole(name);
                 if (previous != null) {
                     previous.realmComposite(name);
                 }
